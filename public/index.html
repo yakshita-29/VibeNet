@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VibeNet - Modern Social Platform</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Boxicons for Modern Vector Icons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Wrapper -->
+  <div id="app-container">
+
+    <!-- Auth View (Overlays the app if user is not logged in) -->
+    <div id="auth-overlay" class="auth-overlay hidden">
+      <div class="auth-card glassmorphic animate-fade-in">
+        <div class="auth-header">
+          <div class="logo">
+            <i class='bx bxl-sketch glow-icon'></i>
+            <span>VibeNet</span>
+          </div>
+          <h2>Welcome to the Vibe</h2>
+          <p id="auth-subtitle">Connect and share with your circle</p>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form">
+          <div class="input-group">
+            <i class='bx bx-user'></i>
+            <input type="text" id="login-identifier" placeholder="Username or Email" required autocomplete="username">
+          </div>
+          <div class="input-group">
+            <i class='bx bx-lock-alt'></i>
+            <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full ripple">Sign In</button>
+          <p class="auth-toggle-text">Don't have an account? <span id="to-register-btn">Sign Up</span></p>
+        </form>
+
+        <!-- Register Form (Hidden by default) -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="input-group">
+            <i class='bx bx-user'></i>
+            <input type="text" id="register-username" placeholder="Username" required autocomplete="username">
+          </div>
+          <div class="input-group">
+            <i class='bx bx-envelope'></i>
+            <input type="email" id="register-email" placeholder="Email Address" required autocomplete="email">
+          </div>
+          <div class="input-group">
+            <i class='bx bx-lock-alt'></i>
+            <input type="password" id="register-password" placeholder="Password (min 6 characters)" required autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full ripple">Create Account</button>
+          <p class="auth-toggle-text">Already have an account? <span id="to-login-btn">Sign In</span></p>
+        </form>
+        <div id="auth-error" class="error-msg hidden"></div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Layout -->
+    <div id="main-layout" class="dashboard-layout">
+      
+      <!-- Left Sidebar (Navigation) -->
+      <aside class="left-sidebar glassmorphic">
+        <div class="sidebar-logo">
+          <i class='bx bxl-sketch glow-icon'></i>
+          <span>VibeNet</span>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button id="nav-home" class="nav-item active">
+            <i class='bx bx-home-alt-2'></i>
+            <span>Home Feed</span>
+          </button>
+          <button id="nav-explore" class="nav-item">
+            <i class='bx bx-compass'></i>
+            <span>Explore</span>
+          </button>
+          <button id="nav-profile" class="nav-item">
+            <i class='bx bx-user-circle'></i>
+            <span>My Profile</span>
+          </button>
+          <button id="btn-create-post-nav" class="btn btn-primary btn-post-nav">
+            <i class='bx bx-plus-circle'></i>
+            <span>Vibe Post</span>
+          </button>
+        </nav>
+
+        <div class="user-profile-summary" id="sidebar-user-summary">
+          <img src="" alt="Avatar" class="avatar-img user-avatar" id="sidebar-avatar">
+          <div class="user-details">
+            <span class="user-name" id="sidebar-username">Loading...</span>
+            <span class="user-handle" id="sidebar-handle">@handle</span>
+          </div>
+          <button id="btn-logout" class="btn-icon-only" title="Logout">
+            <i class='bx bx-log-out'></i>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Container (Dynamic Views) -->
+      <main class="center-content">
+        <!-- View Headers (Updated dynamically) -->
+        <header class="content-header glassmorphic">
+          <h1 id="view-title">Home Feed</h1>
+          <div class="header-actions">
+            <!-- Mobile Navigation Triggers -->
+            <button id="mobile-nav-toggle" class="btn-icon-only mobile-only">
+              <i class='bx bx-menu'></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dynamic Feed Container -->
+        <div class="feed-viewport">
+          
+          <!-- Home Feed Subview -->
+          <section id="view-home" class="subview active-view">
+            <!-- Create Post Card -->
+            <div class="create-post-card glassmorphic">
+              <div class="card-row">
+                <img src="" alt="Your Avatar" class="avatar-img user-avatar">
+                <textarea id="post-input" placeholder="What's on your mind? Vibe here..." rows="3"></textarea>
+              </div>
+              <div class="post-card-footer">
+                <div class="post-tools">
+                  <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+                    <button class="btn-tool" id="btn-post-image" title="Add Media URL">
+                      <i class='bx bx-play-circle'></i>
+                      <span>Add Media URL</span>
+                    </button>
+                    <select id="post-mood" class="mood-select">
+                      <option value="default">🌐 Default Vibe</option>
+                      <option value="hype">🔥 Hype Vibe</option>
+                      <option value="chill">🌊 Chill Vibe</option>
+                      <option value="retro">🪐 Retro Vibe</option>
+                      <option value="lofi">☕ Lofi Vibe</option>
+                    </select>
+                  </div>
+                  <input type="text" id="post-image-url" placeholder="Enter image, .mp4, or YouTube video URL" class="image-url-input hidden">
+                </div>
+                <button id="btn-publish-post" class="btn btn-primary btn-sm ripple">Post Vibe</button>
+              </div>
+            </div>
+
+            <!-- Feed Tabs -->
+            <div class="feed-tabs">
+              <button id="tab-explore" class="feed-tab active">Global Explore</button>
+              <button id="tab-following" class="feed-tab">Following Feed</button>
+            </div>
+
+            <!-- Posts List -->
+            <div id="home-posts-list" class="posts-list">
+              <!-- Dynamically rendered posts -->
+            </div>
+          </section>
+
+          <!-- Explore Subview -->
+          <section id="view-explore" class="subview hidden">
+            <!-- Suggestions to Follow -->
+            <div class="explore-suggestions glassmorphic">
+              <h3>Who to Follow</h3>
+              <div id="explore-users-list" class="suggested-users-grid">
+                <!-- Dynamically rendered users to follow -->
+              </div>
+            </div>
+            
+            <!-- Explore Feed -->
+            <div class="explore-feed-section">
+              <h3>Trending Vibes</h3>
+              <div id="explore-posts-list" class="posts-list">
+                <!-- Dynamically rendered global posts -->
+              </div>
+            </div>
+          </section>
+
+          <!-- User Profile Subview -->
+          <section id="view-profile" class="subview hidden">
+            <!-- Profile Banner & Header -->
+            <div class="profile-card glassmorphic">
+              <div class="profile-cover"></div>
+              <div class="profile-header-main">
+                <div class="avatar-container">
+                  <img src="" alt="User Avatar" class="profile-avatar" id="profile-avatar-img">
+                </div>
+                <div class="profile-actions">
+                  <button id="btn-edit-profile" class="btn btn-secondary btn-sm hidden">Edit Profile</button>
+                  <button id="btn-follow-user" class="btn btn-primary btn-sm hidden">Follow</button>
+                </div>
+              </div>
+              
+              <div class="profile-info">
+                <h2 id="profile-name">Username</h2>
+                <p id="profile-handle">@username</p>
+                <p id="profile-bio" class="profile-bio-text">No bio yet.</p>
+                
+                <div class="profile-stats">
+                  <div class="stat-item">
+                    <span class="stat-val" id="profile-posts-count">0</span>
+                    <span class="stat-lbl">Posts</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-val" id="profile-followers-count">0</span>
+                    <span class="stat-lbl">Followers</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-val" id="profile-following-count">0</span>
+                    <span class="stat-lbl">Following</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- User Posts Title -->
+            <h3 class="section-title" id="user-posts-title">User's Vibes</h3>
+            <div id="user-posts-list" class="posts-list">
+              <!-- Dynamically loaded user posts -->
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- Right Sidebar (Extra widget area) -->
+      <aside class="right-sidebar glassmorphic">
+        <!-- Search bar -->
+        <div class="search-box">
+          <i class='bx bx-search'></i>
+          <input type="text" id="search-input" placeholder="Search VibeNet (stub)">
+        </div>
+
+        <!-- Lofi Music Player Widget -->
+        <div class="widget-card music-player-widget glassmorphic">
+          <div class="player-header">
+            <i class='bx bx-headphone glow-icon-purple'></i>
+            <span>Vibe Lofi Radio</span>
+          </div>
+          <div class="player-body">
+            <div class="album-art-container">
+              <div class="album-disc" id="player-disc">
+                <i class='bx bx-music'></i>
+              </div>
+            </div>
+            <div class="player-info">
+              <span id="player-track-name" class="track-name">Loading vibes...</span>
+              <span id="player-artist" class="track-artist">Ambient Beats</span>
+            </div>
+            <!-- Audio tag (hidden) -->
+            <audio id="bg-audio" loop src=""></audio>
+            <!-- visualizer bars -->
+            <div class="visualizer-container" id="player-visualizer">
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+            </div>
+            <!-- Player Controls -->
+            <div class="player-controls">
+              <button id="btn-player-prev" class="player-ctrl-btn" title="Previous Track"><i class='bx bx-skip-previous-circle'></i></button>
+              <button id="btn-player-play" class="player-ctrl-btn play-pause-btn" title="Play/Pause"><i class='bx bx-play-circle'></i></button>
+              <button id="btn-player-next" class="player-ctrl-btn" title="Next Track"><i class='bx bx-skip-next-circle'></i></button>
+            </div>
+            <!-- Volume slider -->
+            <div class="volume-control">
+              <i class='bx bx-volume-low'></i>
+              <input type="range" id="player-volume" min="0" max="1" step="0.05" value="0.3">
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Suggestions widget -->
+        <div class="widget-card">
+          <h3>Vibe Suggestions</h3>
+          <div id="sidebar-suggestions" class="suggestions-list">
+            <!-- Suggested users to follow -->
+          </div>
+        </div>
+
+        <!-- Trending topics -->
+        <div class="widget-card">
+          <h3>What's Buzzing</h3>
+          <div class="trending-list">
+            <div class="trend-item">
+              <span class="trend-category">Tech • Trending</span>
+              <h4>#AgenticAI</h4>
+              <span class="trend-posts">12.4k vibes</span>
+            </div>
+            <div class="trend-item">
+              <span class="trend-category">Design • Trending</span>
+              <h4>#Glassmorphism</h4>
+              <span class="trend-posts">8.2k vibes</span>
+            </div>
+            <div class="trend-item">
+              <span class="trend-category">Music • Trending</span>
+              <h4>#VibeLofi</h4>
+              <span class="trend-posts">5.1k vibes</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="modal-overlay hidden">
+      <div class="modal-content glassmorphic animate-zoom-in">
+        <div class="modal-header">
+          <h2>Update Profile Info</h2>
+          <button class="btn-icon-only modal-close"><i class='bx bx-x'></i></button>
+        </div>
+        <form id="edit-profile-form">
+          <div class="form-group">
+            <label for="edit-bio">Short Bio</label>
+            <textarea id="edit-bio" placeholder="Tell us about yourself..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="edit-avatar">Avatar URL</label>
+            <input type="text" id="edit-avatar" placeholder="https://api.dicebear.com/7.x/adventurer/svg?seed=avatar">
+            <div class="avatar-preview-box">
+              <span>Preview:</span>
+              <img id="edit-avatar-preview" src="" alt="Avatar Preview" class="avatar-img-preview">
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary ripple">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Post Details / Comments Modal -->
+    <div id="comments-modal" class="modal-overlay hidden">
+      <div class="modal-content comment-modal-content glassmorphic animate-zoom-in">
+        <div class="modal-header">
+          <h2>Vibe Thread</h2>
+          <button class="btn-icon-only modal-close"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="modal-body-scrollable">
+          <!-- The original post -->
+          <div id="modal-post-container"></div>
+          
+          <!-- Comments count header -->
+          <div class="comments-section-header">
+            <h3>Comments (<span id="modal-comments-count">0</span>)</h3>
+          </div>
+          
+          <!-- Comments list -->
+          <div id="modal-comments-list" class="comments-list">
+            <!-- Dynamic comments list -->
+          </div>
+        </div>
+        <!-- Write comment footer -->
+        <div class="modal-comment-footer">
+          <img src="" alt="Your avatar" class="avatar-img user-avatar" id="modal-comment-user-avatar">
+          <form id="comment-form" class="comment-input-form">
+            <input type="text" id="comment-input" placeholder="Add a comment to this vibe..." required>
+            <button type="submit" class="btn btn-primary btn-sm ripple">Reply</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Post Nav-triggered Modal (Mobile-friendly popup) -->
+    <div id="create-post-modal" class="modal-overlay hidden">
+      <div class="modal-content glassmorphic animate-zoom-in">
+        <div class="modal-header">
+          <h2>Compose Vibe</h2>
+          <button class="btn-icon-only modal-close"><i class='bx bx-x'></i></button>
+        </div>
+        <form id="modal-post-form">
+          <div class="form-group">
+            <textarea id="modal-post-content" placeholder="Share your vibe..." required rows="4"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="modal-post-image">Media URL (Optional Image or Video)</label>
+            <input type="text" id="modal-post-image" placeholder="https://example.com/image.png or video.mp4">
+          </div>
+          <div class="form-group">
+            <label for="modal-post-mood">Vibe Mood</label>
+            <select id="modal-post-mood" class="mood-select">
+              <option value="default">🌐 Default Vibe</option>
+              <option value="hype">🔥 Hype Vibe</option>
+              <option value="chill">🌊 Chill Vibe</option>
+              <option value="retro">🪐 Retro Vibe</option>
+              <option value="lofi">☕ Lofi Vibe</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary ripple">Post Vibe</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Mobile Nav Bar (Bottom) -->
+    <div class="mobile-nav-bar mobile-only glassmorphic">
+      <button id="mobile-home" class="mobile-nav-item active"><i class='bx bx-home-alt-2'></i></button>
+      <button id="mobile-explore" class="mobile-nav-item"><i class='bx bx-compass'></i></button>
+      <button id="mobile-post" class="mobile-nav-item btn-mobile-post"><i class='bx bx-plus'></i></button>
+      <button id="mobile-profile" class="mobile-nav-item"><i class='bx bx-user'></i></button>
+      <button id="mobile-logout" class="mobile-nav-item"><i class='bx bx-log-out'></i></button>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
